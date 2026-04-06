@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumino – Your Energy Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FDF6EE;--peach:#F5C9A8;--blush:#EDADB0;--sage:#B8CFBB;
+  --lavender:#C9C0D8;--orange:#E8956D;--text-dark:#3D2E28;
+  --text-mid:#6E5247;--text-light:#A08878;--white:#FFFCF8;
+  --card:rgba(255,252,248,.9);--gold:#D4A843;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--text-dark);min-height:100vh;overflow-x:hidden;}
+
+/* BLOBS */
+.bbs{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.3;}
+.bb1{width:420px;height:420px;background:var(--peach);top:-80px;right:-60px;animation:drift 12s ease-in-out infinite alternate;}
+.bb2{width:300px;height:300px;background:var(--lavender);bottom:80px;left:-80px;animation:drift 15s ease-in-out infinite alternate-reverse;}
+.bb3{width:260px;height:260px;background:var(--sage);top:45%;left:42%;animation:drift 10s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0)scale(1)}to{transform:translate(20px,30px)scale(1.08)}}
+
+/* LAYOUT */
+.shell{position:relative;z-index:1;display:flex;max-width:1140px;margin:0 auto;padding:32px 20px;min-height:100vh;align-items:flex-start;}
+
+/* PHONE */
+.phone-wrap{position:sticky;top:32px;flex:0 0 340px;}
+.phone{width:320px;height:700px;background:var(--white);border-radius:48px;box-shadow:0 32px 80px rgba(61,46,40,.18),0 4px 16px rgba(61,46,40,.08),inset 0 0 0 1px rgba(255,255,255,.8);overflow:hidden;position:relative;transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+.phone:hover{transform:translateY(-4px) rotate(.4deg);}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100px;height:28px;background:#1a1a1a;border-radius:0 0 20px 20px;z-index:20;}
+.screen{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .38s ease,transform .38s ease;transform:translateY(10px);overflow:hidden;}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:6px;justify-content:center;margin-top:16px;}
+.tb{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:'DM Sans',sans-serif;font-size:9.5px;color:var(--text-light);transition:color .3s;}
+.tb.active{color:var(--orange);}
+.tdot{width:33px;height:33px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(255,252,248,.6);border:1.5px solid transparent;transition:all .3s;}
+.tb.active .tdot{background:var(--white);border-color:var(--peach);box-shadow:0 4px 14px rgba(232,149,109,.2);}
+
+/* RIGHT PANEL */
+.info-panel{flex:1;padding:0 0 0 48px;}
+.app-title{font-family:'Fraunces',serif;font-size:42px;font-weight:300;line-height:1.1;margin-bottom:6px;}
+.app-title em{font-style:italic;color:var(--orange);}
+.app-tagline{font-size:14px;color:var(--text-light);margin-bottom:36px;font-weight:300;}
+.fc{background:var(--card);backdrop-filter:blur(12px);border-radius:20px;padding:18px 22px;margin-bottom:14px;border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 20px rgba(61,46,40,.07);cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);display:flex;gap:14px;align-items:flex-start;}
+.fc:hover{transform:translateX(6px);box-shadow:0 8px 30px rgba(61,46,40,.12);}
+.fc.hl{border-color:var(--peach);background:rgba(245,201,168,.15);}
+.fi{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.fp{background:rgba(245,201,168,.4);}.fs{background:rgba(184,207,187,.4);}.fl{background:rgba(201,192,216,.4);}.fb{background:rgba(237,173,176,.4);}.fg{background:rgba(212,168,67,.2);}
+.fl2{font-family:'Fraunces',serif;font-size:14px;color:var(--text-dark);margin-bottom:3px;}
+.fd{font-size:12px;color:var(--text-light);line-height:1.55;}
+.stl{font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px;}
+
+/* ══════════════════════════════
+   COMPANION SVGs (inline)
+══════════════════════════════ */
+
+/* ── ONBOARDING ── */
+#screen-onboard{background:linear-gradient(160deg,#FFF0E6 0%,#FDF6EE 60%,#EEF2EC 100%);display:flex;flex-direction:column;padding:52px 26px 28px;align-items:center;text-align:center;}
+.ostep{font-size:10px;color:var(--text-light);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.oq{font-family:'Fraunces',serif;font-size:21px;font-weight:300;line-height:1.3;margin-bottom:5px;}
+.osub{font-size:11px;color:var(--text-light);margin-bottom:26px;}
+.ropts{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;}
+.ropt{background:var(--white);border-radius:17px;padding:14px 10px;cursor:pointer;border:2px solid transparent;transition:all .3s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ropt:hover{transform:scale(1.04);border-color:var(--peach);}
+.ropt.sel{border-color:var(--orange);background:rgba(245,201,168,.15);}
+.obtn{margin-top:20px;width:100%;background:linear-gradient(135deg,var(--orange),var(--blush));border:none;border-radius:19px;padding:14px;color:white;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px rgba(232,149,109,.35);transition:all .3s;}
+.obtn:hover{transform:translateY(-2px);}
+.pdots{display:flex;gap:6px;justify-content:center;margin-top:18px;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--peach);}
+.pdot.a{width:20px;border-radius:3px;background:var(--orange);}
+
+/* ── HOME ── */
+#screen-home{background:linear-gradient(170deg,#FFF5EE 0%,#FDF6EE 50%,#EEF3EC 100%);display:flex;flex-direction:column;padding:44px 22px 18px;}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.hgreet{font-family:'Fraunces',serif;font-size:20px;font-weight:300;line-height:1.2;}
+.hgreet span{color:var(--orange);font-style:italic;}
+.hdate{font-size:10px;color:var(--text-light);margin-top:3px;}
+.havatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--blush));display:flex;align-items:center;justify-content:center;font-size:17px;}
+.cbadge{display:inline-flex;align-items:center;gap:5px;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);border-radius:20px;padding:5px 12px;margin-bottom:12px;}
+.cbv{font-family:'Fraunces',serif;font-size:15px;color:var(--gold);}
+.cbl{font-size:10px;color:var(--text-light);}
+
+/* PET CARD */
+.pet-card{background:var(--card);border-radius:26px;padding:14px 18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 32px rgba(61,46,40,.08);display:flex;flex-direction:column;align-items:center;}
+.pslbl{font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;}
+
+/* pet zone */
+.pet-zone{position:relative;width:106px;height:106px;}
+.pet-aura{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(245,201,168,.5) 0%,transparent 70%);animation:paura 3s ease-in-out infinite;pointer-events:none;}
+@keyframes paura{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.14);opacity:1}}
+.pet-body-wrap{width:106px;height:106px;position:relative;z-index:1;cursor:pointer;user-select:none;}
+.pet-svg-el{width:106px;height:106px;position:absolute;top:0;left:0;}
+.pet-base-anim{animation:pfloat 4s ease-in-out infinite;}
+@keyframes pfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* petting animation */
+.pet-body-wrap.petting{animation:pet-squish .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pet-squish{0%{transform:scale(1)}30%{transform:scale(1.12,.9) translateY(4px)}60%{transform:scale(.95,1.07) translateY(-4px)}100%{transform:scale(1)}}
+/* hearts */
+.heart-burst{position:absolute;top:-10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none;z-index:10;}
+.heart{font-size:14px;opacity:0;animation:heart-fly 1s ease-out forwards;}
+@keyframes heart-fly{0%{opacity:1;transform:translateY(0) scale(0.5)}60%{opacity:1;transform:translateY(-28px) scale(1)}100%{opacity:0;transform:translateY(-48px) scale(0.8)}}
+.heart:nth-child(2){animation-delay:.1s;transform:translateX(-8px);}
+.heart:nth-child(3){animation-delay:.2s;transform:translateX(8px);}
+/* accessories */
+.acc-hat{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:32px;display:none;z-index:4;pointer-events:none;}
+.acc-scarf{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:20px;display:none;z-index:4;pointer-events:none;}
+.acc-star{position:absolute;top:-4px;right:-6px;font-size:16px;display:none;z-index:4;pointer-events:none;animation:spin 4s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.acc-bg{position:absolute;inset:-14px;border-radius:50%;display:none;z-index:0;}
+
+/* name + edit */
+.pname-row{display:flex;align-items:center;gap:6px;margin:8px 0 2px;}
+.pname{font-family:'Fraunces',serif;font-size:15px;color:var(--text-dark);background:none;border:none;text-align:center;outline:none;cursor:text;border-bottom:1.5px solid transparent;transition:border-color .25s;max-width:120px;}
+.pname:focus{border-color:var(--orange);}
+.pedit-btn{font-size:11px;color:var(--text-light);cursor:pointer;padding:2px 6px;border-radius:8px;background:rgba(61,46,40,.06);border:none;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.pedit-btn:hover{background:rgba(232,149,109,.15);color:var(--orange);}
+.pmood{font-size:10px;color:var(--text-light);transition:opacity .2s;}
+.pet-type-lbl{font-size:9px;color:var(--text-light);margin-top:2px;letter-spacing:.5px;}
+
+/* energy bars */
+.ebars{width:100%;margin-top:10px;display:flex;flex-direction:column;gap:7px;}
+.erow{display:flex;align-items:center;gap:7px;}
+.eico{font-size:13px;width:18px;text-align:center;}
+.elbl{font-size:9px;color:var(--text-mid);width:48px;}
+.etrk{flex:1;height:7px;background:rgba(61,46,40,.08);border-radius:4px;overflow:hidden;}
+.efl{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.34,1,.64,1);}
+.efl.m{background:linear-gradient(90deg,var(--orange),var(--peach));}
+.efl.s{background:linear-gradient(90deg,var(--lavender),var(--blush));}
+.eval{font-size:9px;color:var(--text-light);width:26px;text-align:right;}
+
+/* quick actions */
+.qacts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.qbtn{background:var(--card);border:1px solid rgba(255,255,255,.8);border-radius:15px;padding:9px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .3s;box-shadow:0 2px 8px rgba(61,46,40,.05);}
+.qbtn:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(61,46,40,.1);}
+.qi{font-size:19px;} .qlb{font-size:9px;color:var(--text-light);text-align:center;}
+
+/* ── COMPANION CHOOSER ── */
+#screen-companion{background:linear-gradient(160deg,#FFF5EC 0%,#FDF6EE 55%,#EEF3EC 100%);display:flex;flex-direction:column;padding:44px 20px 24px;}
+.cmp-title{font-family:'Fraunces',serif;font-size:21px;font-weight:300;}
+.cmp-sub{font-size:11px;color:var(--text-light);margin-top:2px;margin-bottom:18px;}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cmp-card{background:var(--card);border-radius:22px;padding:16px 12px;border:2px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(61,46,40,.07);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .35s cubic-bezier(.34,1.56,.64,1);text-align:center;}
+.cmp-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 36px rgba(61,46,40,.14);}
+.cmp-card.active-cmp{border-color:var(--orange);background:rgba(245,201,168,.18);}
+.cmp-preview{width:72px;height:72px;position:relative;}
+.cmp-preview svg{width:72px;height:72px;}
+.cmp-name{font-family:'Fraunces',serif;font-size:13px;color:var(--text-dark);}
+.cmp-desc{font-size:10px;color:var(--text-light);line-height:1.4;}
+.cmp-badge{font-size:9px;padding:3px 10px;border-radius:10px;font-weight:500;background:rgba(232,149,109,.15);color:var(--orange);}
+.cmp-badge.active-badge{background:var(--orange);color:white;}
+/* name edit section */
+.name-edit-card{background:var(--card);border-radius:20px;padding:16px 18px;margin-top:14px;border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(61,46,40,.06);}
+.ne-title{font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.ne-row{display:flex;gap:10px;align-items:center;}
+.ne-input{flex:1;background:rgba(61,46,40,.05);border:1.5px solid rgba(61,46,40,.1);border-radius:14px;padding:10px 14px;font-family:'Fraunces',serif;font-size:15px;color:var(--text-dark);outline:none;transition:border-color .25s;}
+.ne-input:focus{border-color:var(--orange);}
+.ne-btn{background:linear-gradient(135deg,var(--orange),var(--blush));border:none;border-radius:14px;padding:10px 16px;color:white;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(232,149,109,.3);transition:all .3s;}
+.ne-btn:hover{transform:translateY(-1px);}
+
+/* ── TIMER ── */
+#screen-timer{background:linear-gradient(160deg,#FFF8EC 0%,#FDF6EE 55%,#F0EFF8 100%);display:flex;flex-direction:column;padding:44px 22px 22px;}
+.tttl{font-family:'Fraunces',serif;font-size:21px;font-weight:300;}
+.tsub{font-size:11px;color:var(--text-light);margin-top:2px;margin-bottom:16px;}
+.tcard{background:var(--card);border-radius:28px;padding:22px 18px;border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 32px rgba(61,46,40,.09);display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+.tcw{position:relative;width:148px;height:148px;margin-bottom:12px;}
+.tsvg{position:absolute;inset:0;transform:rotate(-90deg);}
+.ttrk{fill:none;stroke:rgba(61,46,40,.06);stroke-width:10;}
+.tprg{fill:none;stroke:url(#tg);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .8s ease;}
+.tinr{position:absolute;inset:12px;background:var(--white);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(61,46,40,.08);}
+.tdisp{font-family:'Fraunces',serif;font-size:30px;font-weight:300;color:var(--text-dark);line-height:1;}
+.tunit{font-size:10px;color:var(--text-light);margin-top:3px;}
+.searn{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.etxt{font-size:12px;color:var(--gold);font-weight:500;}
+.esub{font-size:10px;color:var(--text-light);}
+.drow{display:flex;gap:8px;margin-bottom:14px;}
+.dur{flex:1;background:var(--white);border:1.5px solid transparent;border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer;transition:all .25s;}
+.dur.sel{border-color:var(--orange);background:rgba(245,201,168,.2);}
+.dmins{font-family:'Fraunces',serif;font-size:16px;color:var(--text-dark);}
+.dlbl{font-size:9px;color:var(--text-light);}
+.tctrl{display:flex;gap:10px;width:100%;}
+.tbm{flex:1;background:linear-gradient(135deg,var(--orange),var(--blush));border:none;border-radius:18px;padding:14px;color:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px rgba(232,149,109,.3);transition:all .3s;}
+.tbm:hover{transform:translateY(-2px);}
+.tbs{background:var(--white);border:1.5px solid var(--peach);border-radius:18px;padding:14px 18px;color:var(--text-mid);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .3s;}
+.tbs:hover{background:rgba(245,201,168,.15);}
+.logcard{background:var(--card);border-radius:18px;padding:13px 15px;border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(61,46,40,.06);margin-top:12px;}
+.loge{display:flex;flex-direction:column;gap:7px;max-height:88px;overflow:hidden;}
+.lentry{display:flex;align-items:center;gap:10px;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0;}
+.linfo{flex:1;font-size:11px;color:var(--text-mid);}
+.lcoins{font-size:11px;color:var(--gold);font-weight:500;}
+
+/* ── SHOP ── */
+#screen-shop{background:linear-gradient(160deg,#FFF8EC 0%,#FDF6EE 55%,#EEF3EC 100%);display:flex;flex-direction:column;padding:44px 20px 22px;overflow-y:auto;}
+.shttl{font-family:'Fraunces',serif;font-size:21px;font-weight:300;}
+.shsub{font-size:11px;color:var(--text-light);margin-top:2px;margin-bottom:12px;}
+.wallet{display:inline-flex;align-items:center;gap:8px;background:rgba(212,168,67,.1);border:1.5px solid rgba(212,168,67,.28);border-radius:20px;padding:7px 16px;margin-bottom:14px;}
+.wc{font-family:'Fraunces',serif;font-size:18px;color:var(--gold);}
+.wl{font-size:11px;color:var(--text-light);}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.sitem{background:var(--card);border-radius:17px;padding:13px 11px;border:2px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(61,46,40,.07);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);text-align:center;}
+.sitem:hover{transform:translateY(-4px) scale(1.02);}
+.sitem.owned{border-color:var(--sage);background:rgba(184,207,187,.15);}
+.sitem.equipped{border-color:var(--orange);background:rgba(245,201,168,.18);}
+.sii{font-size:30px;} .sin{font-size:12px;font-weight:500;color:var(--text-dark);} .sid{font-size:10px;color:var(--text-light);line-height:1.4;}
+.sprice{display:flex;align-items:center;gap:4px;background:rgba(212,168,67,.14);border-radius:9px;padding:3px 9px;}
+.spc{font-size:11px;} .spv{font-size:11px;color:var(--gold);font-weight:500;}
+.sitem.owned .sprice,.sitem.equipped .sprice{background:rgba(184,207,187,.3);}
+.sitem.owned .spv,.sitem.equipped .spv{color:#5a8f5f;}
+
+/* ── CALENDAR ── */
+#screen-calendar{background:linear-gradient(170deg,#FFF0F3 0%,#FDF6EE 60%,#F0EFF8 100%);display:flex;flex-direction:column;padding:44px 20px 22px;}
+.cttl{font-family:'Fraunces',serif;font-size:20px;font-weight:300;}
+.csub{font-size:10px;color:var(--text-light);margin-top:2px;margin-bottom:12px;}
+.egcard{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 20px rgba(61,46,40,.07);}
+.glbl{font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;}
+.dstrip{display:flex;gap:6px;margin-bottom:12px;}
+.dpill{flex:1;background:var(--card);border-radius:13px;padding:8px 0;text-align:center;cursor:pointer;border:1.5px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(61,46,40,.05);}
+.dpill.today{border-color:rgba(232,149,109,.35);}
+.dpill.selday{border-color:var(--orange)!important;background:rgba(232,149,109,.12)!important;}
+.dpill.selday .dnum,.dpill.selday .dname{color:var(--orange);}
+.dname{font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:.4px;}
+.dnum{font-family:'Fraunces',serif;font-size:16px;color:var(--text-dark);}
+.slider-card{background:var(--card);border-radius:20px;padding:16px 16px 14px;border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(61,46,40,.06);}
+.srow-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sday-name{font-family:'Fraunces',serif;font-size:15px;color:var(--text-dark);}
+.sday-st{font-size:10px;color:var(--text-light);}
+/* slider custom */
+.slider-wrap{margin-bottom:14px;}
+.slider-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.slider-lbl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-mid);}
+.slider-val{font-family:'Fraunces',serif;font-size:14px;}
+.slider-track-wrap{position:relative;height:28px;display:flex;align-items:center;}
+.slider-bg{position:absolute;left:0;right:0;height:8px;background:rgba(61,46,40,.07);border-radius:4px;overflow:hidden;}
+.slider-fill{height:100%;border-radius:4px;transition:width .15s;}
+.mfill{background:linear-gradient(90deg,var(--orange),var(--peach));}
+.sfill{background:linear-gradient(90deg,var(--lavender),var(--blush));}
+input[type=range]{position:relative;width:100%;height:28px;opacity:0;cursor:pointer;z-index:2;margin:0;}
+.etip{margin-top:10px;padding:9px 12px;border-radius:12px;font-size:11px;display:none;}
+
+/* ROOMS */
+#screen-rooms{background:linear-gradient(170deg,#EEF3EC 0%,#FDF6EE 50%,#F5EEF8 100%);display:flex;flex-direction:column;padding:44px 20px 24px;}
+.rttl{font-family:'Fraunces',serif;font-size:20px;font-weight:300;}
+.rsub{font-size:11px;color:var(--text-light);margin-top:2px;margin-bottom:14px;}
+.rsig{background:rgba(184,207,187,.3);border:1px solid rgba(184,207,187,.6);border-radius:15px;padding:11px 13px;margin-bottom:13px;display:flex;align-items:center;gap:10px;}
+.rdot{width:8px;height:8px;border-radius:50%;background:#6a9e6e;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rlist{display:flex;flex-direction:column;gap:9px;}
+.rcard{background:var(--card);border-radius:19px;padding:13px 15px;border:1.5px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(61,46,40,.07);cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:11px;}
+.rcard:hover{transform:translateX(4px);}
+.ricon{font-size:24px;width:44px;height:44px;background:var(--white);border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rn{font-size:12px;font-weight:500;color:var(--text-dark);} .rm{font-size:10px;color:var(--text-light);margin-top:2px;}
+.rbdg{font-size:10px;padding:3px 10px;border-radius:10px;font-weight:500;}
+.blive{background:rgba(184,207,187,.4);color:#4a7e50;} .bsoon{background:rgba(245,201,168,.4);color:#b86a30;} .bquiet{background:rgba(201,192,216,.3);color:#7a6b90;}
+.wsig{margin-top:11px;background:rgba(245,201,168,.2);border:1.5px dashed rgba(232,149,109,.5);border-radius:15px;padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .3s;}
+.wsig:hover{background:rgba(245,201,168,.35);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text-dark);color:white;border-radius:20px;padding:10px 22px;font-size:12px;z-index:999;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .4s;opacity:0;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+<div class="bbs"><div class="bb bb1"></div><div class="bb bb2"></div><div class="bb bb3"></div></div>
+
+<!-- ════════════════════════════════
+     COMPANION SVG TEMPLATES (hidden)
+════════════════════════════════ -->
+<div id="svg-store" style="display:none">
+
+  <!-- CAT (Mochi) -->
+  <svg id="tpl-cat" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="55" cy="68" rx="28" ry="24" fill="#FDDCB5"/>
+    <circle cx="55" cy="44" r="26" fill="#FDDCB5"/>
+    <ellipse cx="32" cy="26" rx="9" ry="13" fill="#FDDCB5"/><ellipse cx="78" cy="26" rx="9" ry="13" fill="#FDDCB5"/>
+    <ellipse cx="32" cy="26" rx="5" ry="8" fill="#F5C9A8"/><ellipse cx="78" cy="26" rx="5" ry="8" fill="#F5C9A8"/>
+    <ellipse cx="46" cy="44" rx="5" ry="6" fill="#3D2E28"/><ellipse cx="64" cy="44" rx="5" ry="6" fill="#3D2E28"/>
+    <circle cx="48" cy="42" r="2" fill="white"/><circle cx="66" cy="42" r="2" fill="white"/>
+    <ellipse cx="38" cy="52" rx="7" ry="5" fill="#EDADB0" opacity=".5"/><ellipse cx="72" cy="52" rx="7" ry="5" fill="#EDADB0" opacity=".5"/>
+    <ellipse cx="55" cy="52" rx="3" ry="2" fill="#D4956A"/>
+    <path d="M51 56 Q55 60 59 56" stroke="#D4956A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M42 50 L38 46 M42 50 L45 46 M68 50 L65 46 M68 50 L72 46" stroke="#D4956A" stroke-width="1" stroke-linecap="round"/>
+    <ellipse cx="83" cy="76" rx="8" ry="6" fill="#F5C9A8" transform="rotate(-20 83 76)"/>
+    <ellipse cx="40" cy="86" rx="9" ry="7" fill="#FDDCB5"/><ellipse cx="70" cy="86" rx="9" ry="7" fill="#FDDCB5"/>
+  </svg>
+
+  <!-- BUNNY (Mochi) -->
+  <svg id="tpl-bunny" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="55" cy="70" rx="26" ry="22" fill="#F7E8FF"/>
+    <!-- long ears -->
+    <ellipse cx="38" cy="22" rx="8" ry="20" fill="#F7E8FF"/><ellipse cx="38" cy="22" rx="4" ry="14" fill="#F5C9D8"/>
+    <ellipse cx="72" cy="22" rx="8" ry="20" fill="#F7E8FF"/><ellipse cx="72" cy="22" rx="4" ry="14" fill="#F5C9D8"/>
+    <circle cx="55" cy="48" r="24" fill="#F7E8FF"/>
+    <ellipse cx="46" cy="46" rx="4.5" ry="5.5" fill="#8B5E8B"/><ellipse cx="64" cy="46" rx="4.5" ry="5.5" fill="#8B5E8B"/>
+    <circle cx="47.5" cy="44" r="2" fill="white"/><circle cx="65.5" cy="44" r="2" fill="white"/>
+    <ellipse cx="38" cy="55" rx="7" ry="4" fill="#F5C9D8" opacity=".6"/><ellipse cx="72" cy="55" rx="7" ry="4" fill="#F5C9D8" opacity=".6"/>
+    <circle cx="55" cy="54" r="4" fill="#D4A0C0"/>
+    <path d="M50 58 Q55 63 60 58" stroke="#D4A0C0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- tail -->
+    <circle cx="55" cy="88" r="7" fill="white"/>
+    <ellipse cx="37" cy="85" rx="9" ry="7" fill="#F7E8FF"/><ellipse cx="73" cy="85" rx="9" ry="7" fill="#F7E8FF"/>
+  </svg>
+
+  <!-- BEAR (Kuma) -->
+  <svg id="tpl-bear" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="55" cy="70" rx="29" ry="24" fill="#C4956A"/>
+    <circle cx="55" cy="46" r="26" fill="#C4956A"/>
+    <!-- round ears -->
+    <circle cx="31" cy="25" r="12" fill="#C4956A"/><circle cx="31" cy="25" r="7" fill="#D4A87A"/>
+    <circle cx="79" cy="25" r="12" fill="#C4956A"/><circle cx="79" cy="25" r="7" fill="#D4A87A"/>
+    <!-- snout -->
+    <ellipse cx="55" cy="54" rx="13" ry="10" fill="#D4A87A"/>
+    <ellipse cx="46" cy="44" rx="5" ry="6" fill="#3D2E28"/><ellipse cx="64" cy="44" rx="5" ry="6" fill="#3D2E28"/>
+    <circle cx="48" cy="42" r="2" fill="white"/><circle cx="66" cy="42" r="2" fill="white"/>
+    <ellipse cx="40" cy="55" rx="6" ry="4" fill="#B8805A" opacity=".5"/><ellipse cx="70" cy="55" rx="6" ry="4" fill="#B8805A" opacity=".5"/>
+    <ellipse cx="55" cy="52" rx="4" ry="3" fill="#7A4830"/>
+    <path d="M50 57 Q55 62 60 57" stroke="#7A4830" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="38" cy="86" rx="10" ry="8" fill="#C4956A"/><ellipse cx="72" cy="86" rx="10" ry="8" fill="#C4956A"/>
+  </svg>
+
+  <!-- FOX (Kiko) -->
+  <svg id="tpl-fox" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="55" cy="68" rx="27" ry="23" fill="#E8763A"/>
+    <!-- pointy ears -->
+    <polygon points="32,35 22,8 46,28" fill="#E8763A"/><polygon points="36,34 28,14 44,28" fill="#F5C9A8"/>
+    <polygon points="78,35 88,8 64,28" fill="#E8763A"/><polygon points="74,34 82,14 66,28" fill="#F5C9A8"/>
+    <circle cx="55" cy="46" r="25" fill="#E8763A"/>
+    <!-- white face patch -->
+    <ellipse cx="55" cy="54" rx="16" ry="13" fill="#FFF0E0"/>
+    <ellipse cx="46" cy="43" rx="5" ry="6" fill="#3D2E28"/><ellipse cx="64" cy="43" rx="5" ry="6" fill="#3D2E28"/>
+    <circle cx="48" cy="41" r="2" fill="white"/><circle cx="66" cy="41" r="2" fill="white"/>
+    <ellipse cx="38" cy="52" rx="7" ry="4" fill="#EDADB0" opacity=".5"/><ellipse cx="72" cy="52" rx="7" ry="4" fill="#EDADB0" opacity=".5"/>
+    <ellipse cx="55" cy="53" rx="3.5" ry="2.5" fill="#C4603A"/>
+    <path d="M50 57 Q55 62 60 57" stroke="#C4603A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- bushy tail -->
+    <ellipse cx="84" cy="74" rx="11" ry="8" fill="#E8763A" transform="rotate(-25 84 74)"/>
+    <ellipse cx="84" cy="74" rx="5" ry="4" fill="#FFF0E0" transform="rotate(-25 84 74)"/>
+    <ellipse cx="38" cy="86" rx="10" ry="7" fill="#E8763A"/><ellipse cx="72" cy="86" rx="10" ry="7" fill="#E8763A"/>
+  </svg>
+
+  <!-- PENGUIN (Pico) -->
+  <svg id="tpl-penguin" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+    <!-- body -->
+    <ellipse cx="55" cy="70" rx="26" ry="28" fill="#2D3561"/>
+    <!-- white belly -->
+    <ellipse cx="55" cy="72" rx="16" ry="20" fill="#FFFCF8"/>
+    <!-- head -->
+    <circle cx="55" cy="40" r="22" fill="#2D3561"/>
+    <!-- white face -->
+    <ellipse cx="55" cy="44" rx="14" ry="12" fill="#FFFCF8"/>
+    <!-- eyes -->
+    <circle cx="48" cy="38" r="5" fill="#FFFCF8"/><circle cx="62" cy="38" r="5" fill="#FFFCF8"/>
+    <circle cx="49" cy="38" r="3.5" fill="#1A1A2E"/><circle cx="63" cy="38" r="3.5" fill="#1A1A2E"/>
+    <circle cx="50" cy="37" r="1.2" fill="white"/><circle cx="64" cy="37" r="1.2" fill="white"/>
+    <!-- beak -->
+    <polygon points="55,46 51,52 59,52" fill="#F5A623"/>
+    <!-- cheeks -->
+    <ellipse cx="38" cy="46" rx="6" ry="4" fill="#EDADB0" opacity=".6"/><ellipse cx="72" cy="46" rx="6" ry="4" fill="#EDADB0" opacity=".6"/>
+    <!-- wings -->
+    <ellipse cx="28" cy="72" rx="9" ry="18" fill="#2D3561" transform="rotate(15 28 72)"/>
+    <ellipse cx="82" cy="72" rx="9" ry="18" fill="#2D3561" transform="rotate(-15 82 72)"/>
+    <!-- feet -->
+    <ellipse cx="43" cy="96" rx="10" ry="5" fill="#F5A623" transform="rotate(-10 43 96)"/>
+    <ellipse cx="67" cy="96" rx="10" ry="5" fill="#F5A623" transform="rotate(10 67 96)"/>
+  </svg>
+</div>
+
+<div class="shell">
+  <!-- ───── PHONE ───── -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+
+      <!-- ONBOARDING -->
+      <div class="screen active" id="screen-onboard">
+        <div class="ostep">Step 1 of 3</div>
+        <div class="oq">How do you recharge? ✨</div>
+        <div class="osub">We'll personalise your energy settings</div>
+        <div class="ropts">
+          <div class="ropt sel" onclick="this.classList.toggle('sel')"><div style="font-size:26px">📚</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Reading</div><div style="font-size:10px;color:var(--text-light);text-align:center">Quiet time with a book</div></div>
+          <div class="ropt" onclick="this.classList.toggle('sel')"><div style="font-size:26px">🎧</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Music</div><div style="font-size:10px;color:var(--text-light);text-align:center">Solo listening time</div></div>
+          <div class="ropt" onclick="this.classList.toggle('sel')"><div style="font-size:26px">🚶</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Walking</div><div style="font-size:10px;color:var(--text-light);text-align:center">A gentle solo stroll</div></div>
+          <div class="ropt" onclick="this.classList.toggle('sel')"><div style="font-size:26px">👥</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Friends</div><div style="font-size:10px;color:var(--text-light);text-align:center">Small group hangouts</div></div>
+          <div class="ropt" onclick="this.classList.toggle('sel')"><div style="font-size:26px">🧘</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Stillness</div><div style="font-size:10px;color:var(--text-light);text-align:center">Quiet alone time</div></div>
+          <div class="ropt" onclick="this.classList.toggle('sel')"><div style="font-size:26px">🍵</div><div style="font-size:11px;color:var(--text-mid);font-weight:500">Tea break</div><div style="font-size:10px;color:var(--text-light);text-align:center">A warm slow pause</div></div>
+        </div>
+        <button class="obtn" onclick="showScreen('home')">Set my recharge profile →</button>
+        <div class="pdots"><div class="pdot a"></div><div class="pdot"></div><div class="pdot"></div></div>
+      </div>
+
+      <!-- HOME -->
+      <div class="screen" id="screen-home">
+        <div class="htop">
+          <div><div class="hgreet">Hello, <span>Mei</span> 🌸</div><div class="hdate">Tuesday, 25 March</div></div>
+          <div class="havatar">🌷</div>
+        </div>
+        <div class="cbadge"><span style="font-size:15px">🪙</span><span class="cbv" id="home-coins">0</span><span class="cbl">Lumino coins</span></div>
+
+        <div class="pet-card">
+          <div class="pslbl">Your companion</div>
+          <div class="pet-zone" id="pet-zone">
+            <div class="acc-bg" id="acc-bg"></div>
+            <div class="pet-aura"></div>
+            <div class="pet-body-wrap" id="pet-body-wrap" onclick="petPet()">
+              <div id="heart-burst" class="heart-burst" style="display:none">
+                <span class="heart">💗</span><span class="heart">💕</span><span class="heart">💗</span>
+              </div>
+              <div class="pet-base-anim" id="pet-base-anim">
+                <svg id="pet-svg-display" class="pet-svg-el" viewBox="0 0 110 110"></svg>
+              </div>
+              <span class="acc-hat" id="acc-hat"></span>
+              <span class="acc-scarf" id="acc-scarf"></span>
+              <span class="acc-star" id="acc-star"></span>
+            </div>
+          </div>
+          <div class="pname-row">
+            <input class="pname" id="pname-input" value="Mochi" maxlength="14" title="Click to rename"/>
+            <button class="pedit-btn" onclick="focusPetName()">✏️</button>
+          </div>
+          <div class="pet-type-lbl" id="pet-type-lbl">🐱 Cat</div>
+          <div class="pmood" id="pet-mood">😊 Feeling cozy &amp; content</div>
+          <div class="ebars">
+            <div class="erow"><span class="eico">🧠</span><span class="elbl">Mental</span><div class="etrk"><div class="efl m" id="mental-bar" style="width:65%"></div></div><span class="eval" id="mental-val">65%</span></div>
+            <div class="erow"><span class="eico">💬</span><span class="elbl">Social</span><div class="etrk"><div class="efl s" id="social-bar" style="width:80%"></div></div><span class="eval">80%</span></div>
+          </div>
+        </div>
+
+        <div class="stl">Quick actions</div>
+        <div class="qacts">
+          <div class="qbtn" onclick="feedPet()"><div class="qi">🍜</div><div class="qlb">Log meal</div></div>
+          <div class="qbtn" onclick="showScreen('timer')"><div class="qi">⏱️</div><div class="qlb">Study timer</div></div>
+          <div class="qbtn" onclick="showScreen('shop')"><div class="qi">🛍️</div><div class="qlb">Shop</div></div>
+          <div class="qbtn" onclick="showScreen('rooms')"><div class="qi">👥</div><div class="qlb">Rooms</div></div>
+        </div>
+      </div>
+
+      <!-- COMPANION CHOOSER -->
+      <div class="screen" id="screen-companion">
+        <div class="cmp-title">Choose companion 🐾</div>
+        <div class="cmp-sub">Your pet reflects your energy journey</div>
+        <div class="cmp-grid" id="cmp-grid">
+          <!-- filled by JS -->
+        </div>
+        <div class="name-edit-card">
+          <div class="ne-title">Rename your companion</div>
+          <div class="ne-row">
+            <input class="ne-input" id="ne-input" placeholder="Enter a name…" maxlength="14"/>
+            <button class="ne-btn" onclick="applyName()">Save name</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDY TIMER -->
+      <div class="screen" id="screen-timer">
+        <div class="tttl">Study timer ⏱️</div>
+        <div class="tsub">Earn 1 coin per minute of focused study</div>
+        <div class="tcard">
+          <div class="tcw">
+            <svg class="tsvg" viewBox="0 0 148 148">
+              <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8956D"/><stop offset="100%" stop-color="#EDADB0"/></linearGradient></defs>
+              <circle class="ttrk" cx="74" cy="74" r="62"/>
+              <circle class="tprg" id="tprog" cx="74" cy="74" r="62" stroke-dasharray="389.56" stroke-dashoffset="0"/>
+            </svg>
+            <div class="tinr"><div class="tdisp" id="tdisp">25:00</div><div class="tunit" id="tunit">ready</div></div>
+          </div>
+          <div class="searn"><span style="font-size:15px">🪙</span><span class="etxt" id="earn-preview">+25 coins</span><span class="esub">this session</span></div>
+        </div>
+        <div class="stl">Session length</div>
+        <div class="drow">
+          <div class="dur" onclick="setDur(15,this)"><div class="dmins">15</div><div class="dlbl">mins</div></div>
+          <div class="dur sel" onclick="setDur(25,this)"><div class="dmins">25</div><div class="dlbl">mins</div></div>
+          <div class="dur" onclick="setDur(45,this)"><div class="dmins">45</div><div class="dlbl">mins</div></div>
+          <div class="dur" onclick="setDur(60,this)"><div class="dmins">60</div><div class="dlbl">mins</div></div>
+        </div>
+        <div class="tctrl">
+          <button class="tbm" id="tstart" onclick="toggleTimer()">▶ Start focusing</button>
+          <button class="tbs" onclick="resetTimer()">↺</button>
+        </div>
+        <div class="stl" style="margin-top:14px">Today's sessions</div>
+        <div class="logcard"><div class="loge" id="loge"><div style="font-size:11px;color:var(--text-light);text-align:center;padding:8px 0">No sessions yet — start focusing!</div></div></div>
+      </div>
+
+      <!-- SHOP -->
+      <div class="screen" id="screen-shop">
+        <div class="shttl">Wardrobe 🛍️</div>
+        <div class="shsub">Spend your study coins to dress up your companion</div>
+        <div class="wallet"><span style="font-size:18px">🪙</span><span class="wc" id="shop-coins">0</span><span class="wl">coins available</span></div>
+        <div class="stl">Headwear</div>
+        <div class="sgrid">
+          <div class="sitem" id="si-wizard" onclick="buyItem('wizard')"><div class="sii">🧙</div><div class="sin">Wizard hat</div><div class="sid">Mystical &amp; studious</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-wizard">30</span></div></div>
+          <div class="sitem" id="si-bow" onclick="buyItem('bow')"><div class="sii">🎀</div><div class="sin">Ribbon bow</div><div class="sid">Sweet and cozy</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-bow">20</span></div></div>
+        </div>
+        <div class="stl">Accessories</div>
+        <div class="sgrid">
+          <div class="sitem" id="si-scarf" onclick="buyItem('scarf')"><div class="sii">🧣</div><div class="sin">Warm scarf</div><div class="sid">Perfect for late nights</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-scarf">25</span></div></div>
+          <div class="sitem" id="si-star" onclick="buyItem('star')"><div class="sii">⭐</div><div class="sin">Star aura</div><div class="sid">A glowing achievement halo</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-star">50</span></div></div>
+        </div>
+        <div class="stl">Backgrounds</div>
+        <div class="sgrid">
+          <div class="sitem" id="si-sakura" onclick="buyItem('sakura')"><div class="sii">🌸</div><div class="sin">Sakura glow</div><div class="sid">Soft pink halo</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-sakura">40</span></div></div>
+          <div class="sitem" id="si-night" onclick="buyItem('night')"><div class="sii">🌙</div><div class="sin">Night sky</div><div class="sid">For the late-night scholar</div><div class="sprice"><span class="spc">🪙</span><span class="spv" id="sp-night">45</span></div></div>
+        </div>
+      </div>
+
+      <!-- ENERGY CALENDAR -->
+      <div class="screen" id="screen-calendar" style="overflow-y:auto;padding:44px 20px 24px;background:linear-gradient(170deg,#FFF0F3 0%,#FDF6EE 60%,#F0EFF8 100%);">
+
+        <!-- header -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+          <div>
+            <div class="cttl">Energy calendar ✦</div>
+            <div class="csub" id="cal-day-subtitle">Tuesday · see your projected energy</div>
+          </div>
+          <button id="sync-btn" onclick="toggleSync()" style="background:rgba(66,133,244,.12);border:1.5px solid rgba(66,133,244,.3);border-radius:14px;padding:6px 11px;font-size:10px;color:#4285F4;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;display:flex;align-items:center;gap:5px;transition:all .3s;">
+            <span>📅</span><span id="sync-label">Sync calendar</span>
+          </button>
+        </div>
+
+        <!-- synced notice (hidden until synced) -->
+        <div id="sync-notice" style="display:none;background:rgba(66,133,244,.08);border:1px solid rgba(66,133,244,.2);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:#4285F4;display:none;align-items:center;gap:8px;">
+          <span>📅</span><span>Synced with Google Calendar · <strong>3 events imported</strong></span>
+        </div>
+
+        <!-- day strip -->
+        <div class="dstrip" id="dstrip" style="margin-bottom:12px;"></div>
+
+        <!-- projected energy graph -->
+        <div class="egcard" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="glbl" style="margin-bottom:0">Projected energy today</div>
+            <div id="energy-end-badge" style="font-size:10px;padding:3px 10px;border-radius:10px;font-weight:500;background:rgba(184,207,187,.35);color:#4a7e50;">Good 🌟</div>
+          </div>
+          <svg id="day-graph" viewBox="0 0 260 64" style="width:100%;height:64px;overflow:visible;">
+            <defs>
+              <linearGradient id="dgm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8956D" stop-opacity=".5"/><stop offset="100%" stop-color="#E8956D" stop-opacity="0"/></linearGradient>
+              <linearGradient id="dgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C9C0D8" stop-opacity=".5"/><stop offset="100%" stop-color="#C9C0D8" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path id="dg-mf" fill="url(#dgm)"/>
+            <path id="dg-sf" fill="url(#dgs)"/>
+            <path id="dg-m" fill="none" stroke="#E8956D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="dg-s" fill="none" stroke="#C9C0D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="dg-labels"></g>
+            <g id="dg-markers"></g>
+          </svg>
+          <div style="display:flex;gap:14px;margin-top:4px;">
+            <div style="display:flex;align-items:center;gap:5px;"><div style="width:10px;height:3px;border-radius:2px;background:#E8956D;"></div><span style="font-size:9px;color:var(--text-light);">Mental</span></div>
+            <div style="display:flex;align-items:center;gap:5px;"><div style="width:10px;height:3px;border-radius:2px;background:#C9C0D8;"></div><span style="font-size:9px;color:var(--text-light);">Social</span></div>
+            <div style="margin-left:auto;font-size:9px;color:var(--text-light);" id="energy-summary"></div>
+          </div>
+        </div>
+
+        <!-- event list -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="stl" style="margin-bottom:0;">Events &amp; tasks</div>
+          <button onclick="openAddEvent()" style="background:linear-gradient(135deg,var(--orange),var(--blush));border:none;border-radius:12px;padding:6px 14px;color:white;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 12px rgba(232,149,109,.3);transition:all .3s;">+ Add</button>
+        </div>
+        <div id="events-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+        <!-- add event form (hidden) -->
+        <div id="add-event-form" style="display:none;background:var(--card);border-radius:20px;padding:16px;border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 28px rgba(61,46,40,.1);margin-bottom:12px;">
+          <div style="font-family:'Fraunces',serif;font-size:14px;color:var(--text-dark);margin-bottom:12px;">New event</div>
+
+          <!-- title -->
+          <input id="ev-title" placeholder="Event name (e.g. COM201 Lecture)" style="width:100%;background:rgba(61,46,40,.05);border:1.5px solid rgba(61,46,40,.1);border-radius:12px;padding:9px 13px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text-dark);outline:none;margin-bottom:10px;transition:border-color .25s;" onfocus="this.style.borderColor='var(--orange)'" onblur="this.style.borderColor='rgba(61,46,40,.1)'"/>
+
+          <!-- time row -->
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <div style="flex:1;">
+              <div style="font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Start</div>
+              <select id="ev-start" style="width:100%;background:rgba(61,46,40,.05);border:1.5px solid rgba(61,46,40,.1);border-radius:12px;padding:8px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text-dark);outline:none;cursor:pointer;"></select>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Duration</div>
+              <select id="ev-dur" style="width:100%;background:rgba(61,46,40,.05);border:1.5px solid rgba(61,46,40,.1);border-radius:12px;padding:8px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text-dark);outline:none;cursor:pointer;">
+                <option value="0.5">30 min</option>
+                <option value="1" selected>1 hr</option>
+                <option value="1.5">1.5 hr</option>
+                <option value="2">2 hr</option>
+                <option value="3">3 hr</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- category -->
+          <div style="font-size:9px;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Type</div>
+          <div id="ev-type-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+          <!-- cost preview -->
+          <div id="ev-cost-preview" style="background:rgba(61,46,40,.04);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:11px;color:var(--text-mid);">Estimated energy cost</div>
+            <div style="display:flex;gap:8px;font-size:11px;font-weight:500;">
+              <span id="prev-m" style="color:var(--orange);">🧠 −20</span>
+              <span id="prev-s" style="color:var(--lavender);">💬 −10</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button onclick="saveEvent()" style="flex:1;background:linear-gradient(135deg,var(--orange),var(--blush));border:none;border-radius:14px;padding:12px;color:white;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 6px 18px rgba(232,149,109,.28);transition:all .3s;">Save event</button>
+            <button onclick="closeAddEvent()" style="background:rgba(61,46,40,.06);border:none;border-radius:14px;padding:12px 16px;font-size:13px;color:var(--text-mid);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .3s;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- weekly overview -->
+        <div class="egcard">
+          <div class="glbl">Weekly energy overview</div>
+          <svg id="week-graph" viewBox="0 0 260 72" style="width:100%;height:72px;">
+            <defs>
+              <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8956D" stop-opacity=".45"/><stop offset="100%" stop-color="#E8956D" stop-opacity="0"/></linearGradient>
+              <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C9C0D8" stop-opacity=".45"/><stop offset="100%" stop-color="#C9C0D8" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path id="gpath-mf" fill="url(#gm)"/><path id="gpath-sf" fill="url(#gs)"/>
+            <path id="gpath-m" fill="none" stroke="#E8956D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="gpath-s" fill="none" stroke="#C9C0D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="gdots-m"></g><g id="gdots-s"></g><g id="glabels"></g>
+            <line id="gsel-line" stroke="rgba(61,46,40,.08)" stroke-width="18" stroke-linecap="round"/>
+          </svg>
+          <div style="display:flex;gap:14px;margin-top:6px">
+            <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:3px;border-radius:2px;background:#E8956D"></div><span style="font-size:9px;color:var(--text-light)">Mental</span></div>
+            <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:3px;border-radius:2px;background:#C9C0D8"></div><span style="font-size:9px;color:var(--text-light)">Social</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ROOMS -->
+      <div class="screen" id="screen-rooms">
+        <div class="rttl">Study rooms ✦</div>
+        <div class="rsub">Find your people · or your quiet</div>
+
+        <!-- Live signal -->
+        <div class="rsig">
+          <div class="rdot"></div>
+          <div style="font-size:12px;color:var(--text-mid);flex:1"><strong>14 students</strong> studying right now</div>
+          <div style="font-size:10px;color:#4a7e50;background:rgba(184,207,187,.3);padding:3px 10px;border-radius:10px;font-weight:500">LIVE</div>
+        </div>
+
+        <!-- Room cards -->
+        <div class="stl" style="margin-bottom:8px">Open rooms</div>
+        <div class="rlist">
+          <div class="rcard" onclick="joinRoom(this,'CS / Engineering Hub')">
+            <div class="ricon">📐</div>
+            <div style="flex:1">
+              <div class="rn">CS / Engineering Hub</div>
+              <div class="rm">🎧 6 focusing · 2 helping</div>
+              <div style="margin-top:4px;height:3px;background:rgba(61,46,40,.08);border-radius:2px;overflow:hidden"><div style="width:72%;height:100%;background:linear-gradient(90deg,var(--sage),#6a9e6e);border-radius:2px"></div></div>
+            </div>
+            <div class="rbdg blive">LIVE</div>
+          </div>
+          <div class="rcard" onclick="joinRoom(this,'Quiet Read-along')">
+            <div class="ricon">📖</div>
+            <div style="flex:1">
+              <div class="rn">Quiet Read-along</div>
+              <div class="rm">🤫 4 in silence mode</div>
+              <div style="margin-top:4px;height:3px;background:rgba(61,46,40,.08);border-radius:2px;overflow:hidden"><div style="width:40%;height:100%;background:linear-gradient(90deg,var(--lavender),var(--blush));border-radius:2px"></div></div>
+            </div>
+            <div class="rbdg bquiet">QUIET</div>
+          </div>
+          <div class="rcard" onclick="joinRoom(this,'Arts & Humanities')">
+            <div class="ricon">🎨</div>
+            <div style="flex:1">
+              <div class="rn">Arts &amp; Humanities</div>
+              <div class="rm">Starts at 4:00 PM</div>
+            </div>
+            <div class="rbdg bsoon">SOON</div>
+          </div>
+          <div class="rcard" onclick="joinRoom(this,'Business & Econ')">
+            <div class="ricon">💼</div>
+            <div style="flex:1">
+              <div class="rn">Business &amp; Econ</div>
+              <div class="rm">🎧 3 focusing</div>
+              <div style="margin-top:4px;height:3px;background:rgba(61,46,40,.08);border-radius:2px;overflow:hidden"><div style="width:30%;height:100%;background:linear-gradient(90deg,var(--sage),#6a9e6e);border-radius:2px"></div></div>
+            </div>
+            <div class="rbdg blive">LIVE</div>
+          </div>
+        </div>
+
+        <!-- Activity matching -->
+        <div class="stl" style="margin-top:14px;margin-bottom:8px">Recharge activities</div>
+        <div class="wsig" onclick="signalWalk(this)">
+          <span style="font-size:22px">🚶</span>
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--text-mid)"><strong style="color:var(--orange)">Anyone for a 4pm walk?</strong></div>
+            <div style="font-size:10px;color:var(--text-light);margin-top:2px">Jess &amp; +1 are going · tap to join</div>
+          </div>
+          <div id="walk-join-btn" style="font-size:10px;padding:4px 11px;border-radius:10px;background:rgba(232,149,109,.15);color:var(--orange);font-weight:500;white-space:nowrap">Join</div>
+        </div>
+        <div class="wsig" style="margin-top:8px" onclick="signalMeal(this)">
+          <span style="font-size:22px">🍜</span>
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--text-mid)"><strong style="color:var(--orange)">Dinner at Canteen B?</strong></div>
+            <div style="font-size:10px;color:var(--text-light);margin-top:2px">Sam is going at 6pm · 1 spot open</div>
+          </div>
+          <div id="meal-join-btn" style="font-size:10px;padding:4px 11px;border-radius:10px;background:rgba(232,149,109,.15);color:var(--orange);font-weight:500;white-space:nowrap">Join</div>
+        </div>
+      </div>
+
+    </div><!-- /phone -->
+
+    <div class="nav-tabs">
+      <button class="tb active" id="tab-onboard" onclick="showScreen('onboard')"><div class="tdot">🌱</div><span>Setup</span></button>
+      <button class="tb" id="tab-home"      onclick="showScreen('home')"><div class="tdot">🐾</div><span>Home</span></button>
+      <button class="tb" id="tab-companion" onclick="showScreen('companion')"><div class="tdot">🐣</div><span>Pet</span></button>
+      <button class="tb" id="tab-timer"     onclick="showScreen('timer')"><div class="tdot">⏱️</div><span>Study</span></button>
+      <button class="tb" id="tab-shop"      onclick="showScreen('shop')"><div class="tdot">🛍️</div><span>Shop</span></button>
+      <button class="tb" id="tab-rooms"     onclick="showScreen('rooms')"><div class="tdot">🏠</div><span>Rooms</span></button>
+      <button class="tb" id="tab-calendar"  onclick="showScreen('calendar');setTimeout(()=>{drawWeekGraph();drawDayGraph();},50)"><div class="tdot">📅</div><span>Energy</span></button>
+    </div>
+  </div><!-- /phone-wrap -->
+
+  <!-- ───── RIGHT INFO PANEL ───── -->
+  <div class="info-panel">
+    <div class="app-title">Meet<br><em>Lumino</em></div>
+    <div class="app-tagline">Your soft companion for energy-aware student life</div>
+    <div class="fc" onclick="showScreen('onboard')"><div class="fi fs">🌱</div><div><div class="fl2">Personalised onboarding</div><div class="fd">Tell Lumino how you recharge — reading, walks, stillness — and the app adapts from day one.</div></div></div>
+    <div class="fc" onclick="showScreen('home')"><div class="fi fp">🐾</div><div><div class="fl2">Pet companion dashboard</div><div class="fd">Tap your companion to pet them — watch their reaction, floating hearts included. Log meals and self-care to keep them happy.</div></div></div>
+    <div class="fc hl" onclick="showScreen('companion')"><div class="fi fb">🐣</div><div><div class="fl2">Choose &amp; rename your companion</div><div class="fd">Pick from Cat, Bunny, Bear, Fox, or Penguin. Give them a custom name and carry it across every screen.</div></div></div>
+    <div class="fc" onclick="showScreen('timer')"><div class="fi fg">⏱️</div><div><div class="fl2">Study timer → earn coins</div><div class="fd">Every minute of focused study earns 1 Lumino coin. Complete a session for the full reward.</div></div></div>
+    <div class="fc" onclick="showScreen('shop')"><div class="fi fb">🛍️</div><div><div class="fl2">Companion wardrobe</div><div class="fd">Spend coins on hats, scarves, star auras, and backgrounds. Items appear live on your pet.</div></div></div>
+    <div class="fc" onclick="showScreen('rooms')"><div class="fi fs">🏠</div><div><div class="fl2">Study rooms &amp; activity matching</div><div class="fd">Join live study rooms by topic, or signal a recharge activity like a walk and find a peer to join you. Presence without pressure.</div></div></div>
+    <div class="fc" onclick="showScreen('calendar');setTimeout(drawWeekGraph,50)"><div class="fi fl">📅</div><div><div class="fl2">Energy-aware calendar</div><div class="fd">Add lectures, meetings, breaks and meals — Lumino calculates how much mental & social energy each event drains. Tap "Sync calendar" to import from Google Calendar.</div></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// COMPANIONS
+// ═══════════════════════════════════════════
+const COMPANIONS = [
+  {id:'cat',    label:'Cat',     emoji:'🐱', desc:'Warm, calm, and curious'},
+  {id:'bunny',  label:'Bunny',   emoji:'🐰', desc:'Soft, gentle, and dreamy'},
+  {id:'bear',   label:'Bear',    emoji:'🐻', desc:'Cozy, sturdy, and warm'},
+  {id:'fox',    label:'Fox',     emoji:'🦊', desc:'Clever, lively, and bright'},
+  {id:'penguin',label:'Penguin', emoji:'🐧', desc:'Cool, focused, and loyal'},
+];
+let activeCompanion = 'cat';
+let petName = 'Mochi';
+
+function buildCompanionGrid() {
+  const grid = document.getElementById('cmp-grid');
+  grid.innerHTML = '';
+  COMPANIONS.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cmp-card' + (c.id === activeCompanion ? ' active-cmp' : '');
+    div.id = 'cmp-' + c.id;
+    // preview SVG
+    const srcSvg = document.getElementById('tpl-' + c.id);
+    div.innerHTML = `
+      <div class="cmp-preview">${srcSvg ? srcSvg.outerHTML : ''}</div>
+      <div class="cmp-name">${c.emoji} ${c.label}</div>
+      <div class="cmp-desc">${c.desc}</div>
+      <div class="cmp-badge${c.id===activeCompanion?' active-badge':''}" id="cbdg-${c.id}">${c.id===activeCompanion?'Active':'Select'}</div>`;
+    div.onclick = () => selectCompanion(c.id);
+    grid.appendChild(div);
+  });
+  // seed name input
+  document.getElementById('ne-input').value = petName;
+}
+
+function selectCompanion(id) {
+  activeCompanion = id;
+  // update cards
+  COMPANIONS.forEach(c => {
+    const card = document.getElementById('cmp-' + c.id);
+    const badge = document.getElementById('cbdg-' + c.id);
+    card.classList.toggle('active-cmp', c.id === id);
+    badge.textContent = c.id === id ? 'Active' : 'Select';
+    badge.className = 'cmp-badge' + (c.id === id ? ' active-badge' : '');
+  });
+  renderPetSvg();
+  const cmp = COMPANIONS.find(c => c.id === id);
+  document.getElementById('pet-type-lbl').textContent = cmp.emoji + ' ' + cmp.label;
+  showToast(`${cmp.emoji} ${petName} is now a ${cmp.label}!`);
+}
+
+function renderPetSvg() {
+  const src = document.getElementById('tpl-' + activeCompanion);
+  const display = document.getElementById('pet-svg-display');
+  if (src) display.innerHTML = src.innerHTML;
+}
+
+function applyName() {
+  const val = document.getElementById('ne-input').value.trim();
+  if (!val) return;
+  petName = val;
+  document.getElementById('pname-input').value = petName;
+  const cmp = COMPANIONS.find(c => c.id === activeCompanion);
+  showToast(`✨ Your companion is now called ${petName}!`);
+  setMood(`💕 Hi, I'm ${petName}!`);
+  setTimeout(() => setMood(moods[moodIdx % moods.length]), 2500);
+}
+
+function focusPetName() {
+  const inp = document.getElementById('pname-input');
+  inp.focus(); inp.select();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('pname-input').addEventListener('change', e => {
+    petName = e.target.value.trim() || 'Mochi';
+    document.getElementById('ne-input').value = petName;
+  });
+});
+
+// ═══════════════════════════════════════════
+// PETTING
+// ═══════════════════════════════════════════
+const petMessages = [
+  '🥰 So nice…',
+  '😻 Keep going…',
+  '💕 Loves the attention!',
+  '✨ Feeling loved!',
+  '😸 Best human ever!',
+  '🌸 Purring softly…',
+  '💗 Head butts you gently',
+  '😊 Happy happy happy!',
+];
+let petPetIdx = 0;
+let isPetting = false;
+
+function petPet() {
+  if (isPetting) return;
+  isPetting = true;
+  const wrap = document.getElementById('pet-body-wrap');
+  const burst = document.getElementById('heart-burst');
+  // squish animation
+  wrap.classList.add('petting');
+  // hearts
+  burst.style.display = 'flex';
+  // reset heart animations
+  burst.querySelectorAll('.heart').forEach(h => {
+    h.style.animation = 'none';
+    void h.offsetWidth; // reflow
+    h.style.animation = '';
+  });
+  setMood(petMessages[petPetIdx % petMessages.length]);
+  petPetIdx++;
+  setTimeout(() => {
+    wrap.classList.remove('petting');
+    burst.style.display = 'none';
+    isPetting = false;
+  }, 900);
+}
+
+// ═══════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════
+let coins = 0;
+let timerDur = 25*60, timerLeft = 25*60, timerRunning = false, timerIv = null, sessionEarned = 0;
+const inv = {};
+const shopItems = {
+  wizard:{cost:30,hat:'🧙',scarf:null,star:null,bg:null},
+  bow:   {cost:20,hat:'🎀',scarf:null,star:null,bg:null},
+  scarf: {cost:25,hat:null,scarf:'🧣',star:null,bg:null},
+  star:  {cost:50,hat:null,scarf:null,star:'⭐',bg:null},
+  sakura:{cost:40,hat:null,scarf:null,star:null,bg:'radial-gradient(circle,rgba(237,173,176,.55) 0%,transparent 68%)'},
+  night: {cost:45,hat:null,scarf:null,star:null,bg:'radial-gradient(circle,rgba(100,90,160,.4) 0%,transparent 68%)'},
+};
+const slotEq = {hat:null,scarf:null,star:null,bg:null};
+
+// ─ NAV
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  const t=document.getElementById('tab-'+n); if(t) t.classList.add('active');
+}
+
+// ─ COINS
+function addCoins(n){coins+=Math.floor(n);syncCoins();}
+function syncCoins(){
+  document.getElementById('home-coins').textContent=coins;
+  document.getElementById('shop-coins').textContent=coins;
+}
+
+// ─ PET MOOD
+let moodIdx=0;
+const moods=['😊 Feeling cozy & content','🥰 Happy you checked in!','✨ Glowing with good energy','😴 A little sleepy...','🌸 Ready for a recharge'];
+function setMood(txt){const m=document.getElementById('pet-mood');m.style.opacity=0;setTimeout(()=>{m.textContent=txt;m.style.opacity=1;},120);}
+function feedPet(){
+  const bar=document.getElementById('mental-bar'),val=document.getElementById('mental-val');
+  const nv=Math.min(parseInt(bar.style.width)+10,100);
+  bar.style.width=nv+'%'; val.textContent=nv+'%';
+  setMood('🍜 Yum! That was delicious +10 ✨');
+  setTimeout(()=>setMood(moods[moodIdx%moods.length]),2500);
+}
+
+// ─ TIMER
+function updateTimerDisplay(){
+  const m=String(Math.floor(timerLeft/60)).padStart(2,'0'),s=String(timerLeft%60).padStart(2,'0');
+  document.getElementById('tdisp').textContent=m+':'+s;
+  document.getElementById('tprog').style.strokeDashoffset=389.56*(timerLeft/timerDur);
+}
+function updateEarnPreview(){
+  document.getElementById('earn-preview').textContent=timerRunning?'+'+Math.floor(sessionEarned)+' coins earned':'+'+Math.floor(timerDur/60)+' coins';
+}
+function setDur(mins,el){
+  if(timerRunning)return;
+  document.querySelectorAll('.dur').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');
+  timerDur=mins*60;timerLeft=mins*60;sessionEarned=0;
+  updateTimerDisplay();updateEarnPreview();
+}
+function toggleTimer(){timerRunning?pauseTimer():startTimer();}
+function startTimer(){
+  timerRunning=true;
+  document.getElementById('tstart').textContent='⏸ Pause';
+  document.getElementById('tunit').textContent='focusing...';
+  timerIv=setInterval(tick,1000);
+}
+function pauseTimer(){
+  timerRunning=false;clearInterval(timerIv);
+  document.getElementById('tstart').textContent='▶ Resume';
+  document.getElementById('tunit').textContent='paused';
+}
+function resetTimer(){
+  timerRunning=false;clearInterval(timerIv);
+  timerLeft=timerDur;sessionEarned=0;
+  document.getElementById('tstart').textContent='▶ Start focusing';
+  document.getElementById('tunit').textContent='ready';
+  updateTimerDisplay();updateEarnPreview();
+}
+function tick(){
+  if(timerLeft<=0){clearInterval(timerIv);timerRunning=false;completeSession();return;}
+  timerLeft--;sessionEarned+=1/60;
+  updateTimerDisplay();updateEarnPreview();
+}
+function completeSession(){
+  const earned=Math.floor(timerDur/60);
+  addCoins(earned);
+  document.getElementById('tdisp').textContent='🎉';
+  document.getElementById('tunit').textContent='complete!';
+  document.getElementById('tstart').textContent='▶ Start focusing';
+  document.getElementById('earn-preview').textContent='+'+earned+' coins earned!';
+  const log=document.getElementById('loge');
+  const ph=log.querySelector('div[style]');if(ph)ph.remove();
+  const now=new Date(),ts=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const e2=document.createElement('div');e2.className='lentry';
+  e2.innerHTML=`<div class="ldot"></div><div class="linfo">${Math.floor(timerDur/60)} min · ${ts}</div><div class="lcoins">+${earned} 🪙</div>`;
+  log.prepend(e2);
+  const bar=document.getElementById('mental-bar'),val=document.getElementById('mental-val');
+  const nv=Math.min(parseInt(bar.style.width)+Math.max(5,Math.floor(earned/5)),100);
+  bar.style.width=nv+'%';val.textContent=nv+'%';
+  setMood('📚 You studied so hard! '+petName+' is proud! 🎉');
+  showToast('✨ Session done! +'+earned+' Lumino coins');
+  setTimeout(()=>{setMood(moods[moodIdx%moods.length]);timerLeft=timerDur;updateTimerDisplay();updateEarnPreview();},3500);
+}
+
+// ─ SHOP
+function buyItem(id){
+  const item=shopItems[id],el=document.getElementById('si-'+id);
+  if(inv[id]==='owned'){equipItem(id);return;}
+  if(inv[id]==='equipped'){unequipItem(id);return;}
+  if(coins<item.cost){showToast('🪙 Not enough coins! Keep studying.');return;}
+  coins-=item.cost;syncCoins();
+  inv[id]='owned';el.classList.add('owned');
+  document.getElementById('sp-'+id).textContent='Tap to equip';
+  showToast('🎉 Got '+el.querySelector('.sin').textContent+'! Tap again to equip.');
+}
+function equipItem(id){
+  const item=shopItems[id];
+  ['hat','scarf','star','bg'].forEach(slot=>{
+    if(item[slot]!==null&&slotEq[slot]&&slotEq[slot]!==id)unequipItem(slotEq[slot]);
+  });
+  inv[id]='equipped';
+  document.getElementById('si-'+id).classList.remove('owned');
+  document.getElementById('si-'+id).classList.add('equipped');
+  document.getElementById('sp-'+id).textContent='Equipped ✓';
+  if(item.hat){slotEq.hat=id;const h=document.getElementById('acc-hat');h.textContent=item.hat;h.style.display='block';}
+  if(item.scarf){slotEq.scarf=id;const s=document.getElementById('acc-scarf');s.textContent=item.scarf;s.style.display='block';}
+  if(item.star){slotEq.star=id;const st=document.getElementById('acc-star');st.textContent=item.star;st.style.display='block';}
+  if(item.bg){slotEq.bg=id;const bg=document.getElementById('acc-bg');bg.style.display='block';bg.style.background=item.bg;}
+  showToast('✨ '+document.getElementById('si-'+id).querySelector('.sin').textContent+' equipped!');
+}
+function unequipItem(id){
+  const item=shopItems[id],el=document.getElementById('si-'+id);
+  inv[id]='owned';
+  if(el){el.classList.remove('equipped');el.classList.add('owned');document.getElementById('sp-'+id).textContent='Tap to equip';}
+  if(item.hat){slotEq.hat=null;document.getElementById('acc-hat').style.display='none';}
+  if(item.scarf){slotEq.scarf=null;document.getElementById('acc-scarf').style.display='none';}
+  if(item.star){slotEq.star=null;document.getElementById('acc-star').style.display='none';}
+  if(item.bg){slotEq.bg=null;document.getElementById('acc-bg').style.display='none';}
+}
+
+// ═══════════════════════════════════════════
+// ENERGY CALENDAR — full event system
+// ═══════════════════════════════════════════
+
+// Event type definitions: mental drain, social drain, accent colour
+const EVENT_TYPES = [
+  {id:'lecture',  label:'Lecture',    emoji:'📚', m:-22, s:-5,  col:'#C9C0D8'},
+  {id:'tutorial', label:'Tutorial',   emoji:'📝', m:-15, s:-10, col:'#B8CFBB'},
+  {id:'groupwork',label:'Group work', emoji:'👥', m:-18, s:-25, col:'#EDADB0'},
+  {id:'meeting',  label:'Meeting',    emoji:'💼', m:-12, s:-20, col:'#F5C9A8'},
+  {id:'exam',     label:'Exam',       emoji:'📋', m:-35, s:-8,  col:'#EDADB0'},
+  {id:'break',    label:'Break',      emoji:'☕', m:+12, s:+8,  col:'#B8CFBB'},
+  {id:'exercise', label:'Exercise',   emoji:'🏃', m:+8,  s:+5,  col:'#B8CFBB'},
+  {id:'meal',     label:'Meal',       emoji:'🍜', m:+10, s:+5,  col:'#F5C9A8'},
+  {id:'social',   label:'Social',     emoji:'🎉', m:-10, s:-18, col:'#C9C0D8'},
+  {id:'study',    label:'Solo study', emoji:'🧠', m:-20, s:0,   col:'#C9C0D8'},
+];
+
+const HOURS = Array.from({length:16},(_,i)=>i+7); // 7am–10pm
+const DAYS=[
+  {name:'Sun',short:'Su',date:22},{name:'Mon',short:'Mo',date:23},
+  {name:'Tue',short:'Tu',date:24,today:true},{name:'Wed',short:'We',date:25},
+  {name:'Thu',short:'Th',date:26},{name:'Fri',short:'Fr',date:27},{name:'Sat',short:'Sa',date:28},
+];
+const dayE=[[55,70],[40,60],[65,80],[72,55],[50,85],[90,75],[80,90]]; // starting energy per day
+let selDay=2;
+let selectedType='lecture';
+let calSynced=false;
+
+// Events per day: each = {id, title, start (hour float), dur (hrs), type, m, s}
+const dayEvents = [
+  [],
+  [],
+  [ // Tuesday — pre-seeded
+    {id:1, title:'COM201 Lecture',    start:9,    dur:2,   type:'lecture',  m:-22, s:-5},
+    {id:2, title:'Lunch break',       start:12,   dur:0.5, type:'meal',     m:+10, s:+5},
+    {id:3, title:'Group project mtg', start:14,   dur:1,   type:'groupwork',m:-18, s:-25},
+    {id:4, title:'Reading time',      start:16,   dur:0.5, type:'break',    m:+12, s:+8},
+  ],
+  [],
+  [{id:5, title:'CS Tutorial',   start:10, dur:1.5, type:'tutorial',m:-15, s:-10}],
+  [],
+  [],
+];
+let nextId = 10;
+
+// ── CALENDAR INIT
+function buildCalendar() {
+  buildDayStrip();
+  buildTypeRow();
+  buildTimeSelects();
+  renderEventList();
+  drawDayGraph();
+  drawWeekGraph();
+}
+
+function buildDayStrip() {
+  const strip = document.getElementById('dstrip');
+  strip.innerHTML = '';
+  DAYS.forEach((d, i) => {
+    const p = document.createElement('div');
+    const evCount = dayEvents[i].length;
+    p.className = 'dpill' + (d.today ? ' today' : '') + (i === selDay ? ' selday' : '');
+    p.innerHTML = `<div class="dname">${d.short}</div><div class="dnum">${d.date}</div>${evCount ? `<div style="width:5px;height:5px;border-radius:50%;background:var(--orange);margin:2px auto 0;opacity:.7;"></div>` : '<div style="height:7px"></div>'}`;
+    p.onclick = () => selectDay(i);
+    strip.appendChild(p);
+  });
+}
+
+function buildTypeRow() {
+  const row = document.getElementById('ev-type-row');
+  if (!row) return;
+  row.innerHTML = '';
+  EVENT_TYPES.forEach(t => {
+    const btn = document.createElement('button');
+    btn.id = 'etype-' + t.id;
+    btn.onclick = () => selectType(t.id);
+    btn.style.cssText = `background:${t.id===selectedType?'rgba(232,149,109,.2)':'rgba(61,46,40,.05)'};border:1.5px solid ${t.id===selectedType?'var(--orange)':'transparent'};border-radius:10px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text-mid);display:flex;align-items:center;gap:4px;transition:all .2s;`;
+    btn.innerHTML = `<span>${t.emoji}</span><span>${t.label}</span>`;
+    row.appendChild(btn);
+  });
+  updateCostPreview();
+}
+
+function buildTimeSelects() {
+  const sel = document.getElementById('ev-start');
+  if (!sel) return;
+  sel.innerHTML = '';
+  HOURS.forEach(h => {
+    ['00','30'].forEach(m => {
+      const opt = document.createElement('option');
+      const label = `${h > 12 ? h-12 : h}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+      opt.value = h + (m==='30'?0.5:0);
+      opt.textContent = label;
+      if (h === 9 && m === '00') opt.selected = true;
+      sel.appendChild(opt);
+    });
+  });
+  sel.onchange = updateCostPreview;
+  document.getElementById('ev-dur').onchange = updateCostPreview;
+}
+
+function selectType(id) {
+  selectedType = id;
+  document.querySelectorAll('[id^="etype-"]').forEach(btn => {
+    const tid = btn.id.replace('etype-','');
+    const t = EVENT_TYPES.find(x=>x.id===tid);
+    btn.style.background = tid===id ? 'rgba(232,149,109,.2)' : 'rgba(61,46,40,.05)';
+    btn.style.borderColor = tid===id ? 'var(--orange)' : 'transparent';
+  });
+  updateCostPreview();
+}
+
+function updateCostPreview() {
+  const t = EVENT_TYPES.find(x => x.id === selectedType);
+  const dur = parseFloat(document.getElementById('ev-dur')?.value || 1);
+  if (!t) return;
+  const mCost = Math.round(t.m * dur);
+  const sCost = Math.round(t.s * dur);
+  const pm = document.getElementById('prev-m');
+  const ps = document.getElementById('prev-s');
+  if (pm) pm.textContent = `🧠 ${mCost > 0 ? '+' : ''}${mCost}`;
+  if (ps) ps.textContent = `💬 ${sCost > 0 ? '+' : ''}${sCost}`;
+  if (pm) pm.style.color = mCost >= 0 ? '#6a9e6e' : 'var(--orange)';
+  if (ps) ps.style.color = sCost >= 0 ? '#6a9e6e' : 'var(--lavender)';
+}
+
+function selectDay(i) {
+  selDay = i;
+  document.querySelectorAll('.dpill').forEach((p, idx) => p.classList.toggle('selday', idx === i));
+  document.getElementById('cal-day-subtitle').textContent = DAYS[i].name + ' · see your projected energy';
+  renderEventList();
+  drawDayGraph();
+  drawWeekGraph();
+}
+
+function openAddEvent() {
+  document.getElementById('add-event-form').style.display = 'block';
+  document.getElementById('add-event-form').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeAddEvent() {
+  document.getElementById('add-event-form').style.display = 'none';
+  document.getElementById('ev-title').value = '';
+}
+
+function saveEvent() {
+  const title = document.getElementById('ev-title').value.trim() || EVENT_TYPES.find(x=>x.id===selectedType)?.label || 'Event';
+  const start = parseFloat(document.getElementById('ev-start').value);
+  const dur   = parseFloat(document.getElementById('ev-dur').value);
+  const t     = EVENT_TYPES.find(x => x.id === selectedType);
+  dayEvents[selDay].push({
+    id: nextId++, title, start, dur, type: selectedType,
+    m: Math.round(t.m * dur), s: Math.round(t.s * dur), col: t.col
+  });
+  dayEvents[selDay].sort((a,b) => a.start - b.start);
+  closeAddEvent();
+  buildDayStrip();
+  renderEventList();
+  drawDayGraph();
+  drawWeekGraph();
+  showToast(`✅ "${title}" added to ${DAYS[selDay].name}`);
+}
+
+function deleteEvent(id) {
+  dayEvents[selDay] = dayEvents[selDay].filter(e => e.id !== id);
+  buildDayStrip();
+  renderEventList();
+  drawDayGraph();
+  drawWeekGraph();
+}
+
+function renderEventList() {
+  const list = document.getElementById('events-list');
+  const evs = dayEvents[selDay];
+  if (!evs.length) {
+    list.innerHTML = `<div style="text-align:center;padding:16px 0;font-size:12px;color:var(--text-light);">No events yet — tap + Add to get started</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  let runM = dayE[selDay][0], runS = dayE[selDay][1];
+  evs.forEach(ev => {
+    const t = EVENT_TYPES.find(x => x.id === ev.type);
+    const hStr = formatHour(ev.start);
+    const endStr = formatHour(ev.start + ev.dur);
+    const mSign = ev.m >= 0 ? '+' : '';
+    const sSign = ev.s >= 0 ? '+' : '';
+    const isDrain = ev.m < 0 || ev.s < 0;
+    runM = Math.max(0, Math.min(100, runM + ev.m));
+    runS = Math.max(0, Math.min(100, runS + ev.s));
+    const div = document.createElement('div');
+    div.style.cssText = 'background:var(--card);border-radius:16px;padding:11px 13px;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 10px rgba(61,46,40,.05);position:relative;overflow:hidden;';
+    div.innerHTML = `
+      <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${t.col};border-radius:0 2px 2px 0;"></div>
+      <div style="font-size:20px;margin-left:4px;">${t.emoji}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:500;color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev.title}</div>
+        <div style="font-size:10px;color:var(--text-light);margin-top:2px;">${hStr}–${endStr} · ${ev.dur < 1 ? (ev.dur*60)+'min' : ev.dur+'hr'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        <div style="display:flex;gap:5px;">
+          <span style="font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500;background:${ev.m>=0?'rgba(184,207,187,.3)':'rgba(232,149,109,.15)'};color:${ev.m>=0?'#5a8f5f':'var(--orange)'}">${mSign}${ev.m}🧠</span>
+          <span style="font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500;background:${ev.s>=0?'rgba(184,207,187,.3)':'rgba(201,192,216,.3)'};color:${ev.s>=0?'#5a8f5f':'#7a6b90'}">${sSign}${ev.s}💬</span>
+        </div>
+        <div style="font-size:9px;color:var(--text-light);">after: 🧠${runM}% 💬${runS}%</div>
+      </div>
+      <button onclick="deleteEvent(${ev.id})" style="background:none;border:none;font-size:14px;cursor:pointer;color:var(--text-light);padding:2px 4px;margin-left:2px;opacity:.5;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.5">✕</button>`;
+    list.appendChild(div);
+  });
+}
+
+function formatHour(h) {
+  const hr = Math.floor(h);
+  const min = h % 1 === 0.5 ? '30' : '00';
+  const suffix = hr >= 12 ? 'pm' : 'am';
+  return `${hr > 12 ? hr-12 : hr}:${min}${suffix}`;
+}
+
+// ── PROJECTED DAY GRAPH
+function drawDayGraph() {
+  const W = 260, H = 56, STEPS = 16;
+  const startHour = 7, endHour = 23;
+  const evs = dayEvents[selDay];
+
+  // build per-hour energy curve
+  let m = dayE[selDay][0], s = dayE[selDay][1];
+  const mPts = [], sPts = [];
+  const markers = [];
+
+  for (let i = 0; i <= STEPS; i++) {
+    const hour = startHour + i;
+    const x = (i / STEPS) * W;
+    // apply events starting at this hour
+    evs.filter(e => Math.floor(e.start) === hour || (i > 0 && e.start > startHour + i - 1 && e.start <= hour)).forEach(ev => {
+      m = Math.max(0, Math.min(100, m + ev.m));
+      s = Math.max(0, Math.min(100, s + ev.s));
+      markers.push({x, hour, ev});
+    });
+    const my = H - 4 - (m / 100) * (H - 10);
+    const sy = H - 4 - (s / 100) * (H - 10);
+    mPts.push([x, my]);
+    sPts.push([x, sy]);
+  }
+
+  function smooth(pts) {
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length-1; i++) {
+      const cx = (pts[i][0] + pts[i+1][0]) / 2;
+      d += ` C ${cx} ${pts[i][1]}, ${cx} ${pts[i+1][1]}, ${pts[i+1][0]} ${pts[i+1][1]}`;
+    }
+    return d;
+  }
+
+  const pm = smooth(mPts), ps = smooth(sPts);
+  document.getElementById('dg-m').setAttribute('d', pm);
+  document.getElementById('dg-s').setAttribute('d', ps);
+  document.getElementById('dg-mf').setAttribute('d', pm + ` L ${W} ${H} L 0 ${H} Z`);
+  document.getElementById('dg-sf').setAttribute('d', ps + ` L ${W} ${H} L 0 ${H} Z`);
+
+  // labels
+  const lg = document.getElementById('dg-labels');
+  lg.innerHTML = '';
+  [7, 10, 13, 16, 19, 22].forEach(h => {
+    const x = ((h - startHour) / STEPS) * W;
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', x); t.setAttribute('y', H + 2);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','7');
+    t.setAttribute('fill','#A08878');
+    t.textContent = h > 12 ? (h-12)+'pm' : h+'am';
+    lg.appendChild(t);
+  });
+
+  // event markers
+  const mg = document.getElementById('dg-markers');
+  mg.innerHTML = '';
+  evs.forEach(ev => {
+    const x = ((ev.start - startHour) / STEPS) * W;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', x); line.setAttribute('x2', x);
+    line.setAttribute('y1', 0); line.setAttribute('y2', H - 2);
+    line.setAttribute('stroke', ev.col || '#EDADB0');
+    line.setAttribute('stroke-width','1.5');
+    line.setAttribute('stroke-dasharray','3,2');
+    line.setAttribute('opacity','.6');
+    mg.appendChild(line);
+  });
+
+  // end state badge
+  const endM = mPts[mPts.length-1][1];
+  const finalM = Math.round(dayE[selDay][0] + dayEvents[selDay].reduce((a,e)=>a+e.m,0));
+  const finalS = Math.round(dayE[selDay][1] + dayEvents[selDay].reduce((a,e)=>a+e.s,0));
+  const endBadge = document.getElementById('energy-end-badge');
+  const summary  = document.getElementById('energy-summary');
+  const avg = (Math.max(0,finalM) + Math.max(0,finalS)) / 2;
+  if (avg >= 60)      { endBadge.textContent='Good 🌟'; endBadge.style.background='rgba(184,207,187,.35)'; endBadge.style.color='#4a7e50'; }
+  else if (avg >= 35) { endBadge.textContent='Moderate 😌'; endBadge.style.background='rgba(245,201,168,.4)'; endBadge.style.color='#b86a30'; }
+  else                { endBadge.textContent='Low 😴'; endBadge.style.background='rgba(237,173,176,.35)'; endBadge.style.color='#b06060'; }
+  summary.textContent = `ends at 🧠${Math.max(0,finalM)}% 💬${Math.max(0,finalS)}%`;
+}
+
+// ── WEEKLY OVERVIEW GRAPH
+function drawGraph() { drawWeekGraph(); }
+function drawWeekGraph() {
+  const W=260,H=58,PAD=18,n=DAYS.length;
+  const xs=DAYS.map((_,i)=>PAD+i*(W-PAD*2)/(n-1));
+  // compute end-of-day energy after all events
+  function endEnergy(di, type) {
+    const base = dayE[di][type];
+    const delta = dayEvents[di].reduce((a,e)=>a+(type===0?e.m:e.s),0);
+    return Math.max(0, Math.min(100, base + delta));
+  }
+  function pts(t){return DAYS.map((d,i)=>{const v=endEnergy(i,t);return[xs[i],H-6-(v/100)*(H-16)];});}
+  function smooth(pts){
+    let d=`M ${pts[0][0]} ${pts[0][1]}`;
+    for(let i=0;i<pts.length-1;i++){const cx=(pts[i][0]+pts[i+1][0])/2;d+=` C ${cx} ${pts[i][1]},${cx} ${pts[i+1][1]},${pts[i+1][0]} ${pts[i+1][1]}`;}
+    return d;
+  }
+  const pm=pts(0),ps=pts(1),pathM=smooth(pm),pathS=smooth(ps);
+  document.getElementById('gpath-m').setAttribute('d',pathM);
+  document.getElementById('gpath-s').setAttribute('d',pathS);
+  document.getElementById('gpath-mf').setAttribute('d',pathM+` L ${xs[n-1]} ${H} L ${xs[0]} ${H} Z`);
+  document.getElementById('gpath-sf').setAttribute('d',pathS+` L ${xs[n-1]} ${H} L ${xs[0]} ${H} Z`);
+  const dm=document.getElementById('gdots-m'),ds=document.getElementById('gdots-s');
+  dm.innerHTML='';ds.innerHTML='';
+  pm.forEach(([x,y],i)=>{const c=mkCirc(x,y,i===selDay?4.5:3,i===selDay?'#E8956D':'#FFFCF8','#E8956D');dm.appendChild(c);});
+  ps.forEach(([x,y],i)=>{const c=mkCirc(x,y,i===selDay?4.5:3,i===selDay?'#C9C0D8':'#FFFCF8','#C9C0D8');ds.appendChild(c);});
+  const lb=document.getElementById('glabels');lb.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',xs[i]);t.setAttribute('y',H+1);t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size','7.5');t.setAttribute('fill',i===selDay?'#E8956D':'#A08878');
+    t.setAttribute('font-weight',i===selDay?'600':'400');t.textContent=d.short;lb.appendChild(t);
+  });
+  const line=document.getElementById('gsel-line');
+  line.setAttribute('x1',xs[selDay]);line.setAttribute('x2',xs[selDay]);line.setAttribute('y1',0);line.setAttribute('y2',H);
+}
+
+function mkCirc(x,y,r,fill,stroke){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);
+  c.setAttribute('fill',fill);c.setAttribute('stroke',stroke);c.setAttribute('stroke-width','2');
+  return c;
+}
+
+// ── CALENDAR SYNC MOCK
+function toggleSync() {
+  if (calSynced) return;
+  calSynced = true;
+  document.getElementById('sync-label').textContent = 'Synced ✓';
+  document.getElementById('sync-btn').style.background = 'rgba(184,207,187,.25)';
+  document.getElementById('sync-btn').style.borderColor = 'rgba(184,207,187,.6)';
+  document.getElementById('sync-btn').style.color = '#4a7e50';
+  document.getElementById('sync-btn').querySelector('span').textContent = '📆';
+  // Show notice
+  const n = document.getElementById('sync-notice');
+  n.style.display = 'flex';
+  // Import mock Google Calendar events to Tuesday
+  const imports = [
+    {id:nextId++, title:'CS2103 Lecture (GCal)', start:8, dur:2, type:'lecture', m:-22, s:-5},
+    {id:nextId++, title:'CCA Meeting (GCal)',    start:17, dur:1, type:'meeting', m:-12, s:-20},
+    {id:nextId++, title:'Dinner with hall (GCal)',start:19, dur:1, type:'social',  m:-10, s:-18},
+  ];
+  // only add if not already present
+  imports.forEach(ev => {
+    if (!dayEvents[selDay].find(e => e.title === ev.title)) dayEvents[selDay].push(ev);
+  });
+  dayEvents[selDay].sort((a,b) => a.start - b.start);
+  buildDayStrip();
+  renderEventList();
+  drawDayGraph();
+  drawWeekGraph();
+  showToast('📅 3 events imported from Google Calendar!');
+}
+
+// ─ ROOMS
+function joinRoom(card, name) {
+  const badge = card.querySelector('.rbdg');
+  if (badge.textContent === 'JOINED') {
+    badge.textContent = badge.dataset.prev || 'LIVE';
+    badge.className = 'rbdg ' + (badge.dataset.cls || 'blive');
+    showToast('👋 Left ' + name);
+  } else {
+    badge.dataset.prev = badge.textContent;
+    badge.dataset.cls = badge.className.replace('rbdg ','');
+    badge.textContent = 'JOINED';
+    badge.className = 'rbdg';
+    badge.style.background = 'rgba(232,149,109,.25)';
+    badge.style.color = 'var(--orange)';
+    showToast('🎧 Joined ' + name + '! Focus time starts now.');
+    setMood('📚 Studying together — you\'ve got this!');
+    setTimeout(() => setMood(moods[moodIdx % moods.length]), 3000);
+  }
+}
+function signalWalk(el) {
+  const btn = document.getElementById('walk-join-btn');
+  if (btn.textContent === 'Joined ✓') {
+    btn.textContent = 'Join'; btn.style.background = 'rgba(232,149,109,.15)';
+    showToast('Walk cancelled — no worries!');
+  } else {
+    btn.textContent = 'Joined ✓'; btn.style.background = 'rgba(184,207,187,.35)'; btn.style.color = '#4a7e50';
+    showToast('🚶 You\'re going for a walk at 4pm!');
+    setMood('🌸 A walk sounds lovely — enjoy!');
+    setTimeout(() => setMood(moods[moodIdx % moods.length]), 3000);
+  }
+}
+function signalMeal(el) {
+  const btn = document.getElementById('meal-join-btn');
+  if (btn.textContent === 'Joined ✓') {
+    btn.textContent = 'Join'; btn.style.background = 'rgba(232,149,109,.15)'; btn.style.color = 'var(--orange)';
+    showToast('Dinner spot freed up.');
+  } else {
+    btn.textContent = 'Joined ✓'; btn.style.background = 'rgba(184,207,187,.35)'; btn.style.color = '#4a7e50';
+    showToast('🍜 Dinner at 6pm with Sam — logged!');
+    feedPet();
+  }
+}
+
+// ─ TOAST
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+
+// ═══ INIT ═══
+renderPetSvg();
+buildCompanionGrid();
+buildCalendar();
+updateTimerDisplay();
+updateEarnPreview();
+</script>
+</body>
+</html>
